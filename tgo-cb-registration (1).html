@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CB × TGO — แนวทางการขึ้นทะเบียน VVB</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7faf7;
+    --surface: #ffffff;
+    --surface2: #f0f7f0;
+    --border: #d4e8d4;
+    --green: #16a34a;
+    --green-dim: #22c55e;
+    --green-glow: rgba(22,163,74,0.10);
+    --amber: #d97706;
+    --text: #1a2e1a;
+    --muted: #4a6e4a;
+    --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* === NOISE OVERLAY === */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .2;
+  }
+
+  /* === HERO === */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 30%, rgba(22,163,74,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 10% 80%, rgba(34,197,94,0.05) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(22,163,74,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,163,74,0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 70%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 900px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--green-glow); border: 1px solid rgba(74,222,128,0.2);
+    padding: .35rem 1rem; border-radius: 100px;
+    font-size: .78rem; font-weight: 600; letter-spacing: .12em;
+    color: var(--green); text-transform: uppercase; margin-bottom: 2rem;
+    animation: fadeUp .6s ease both;
+  }
+  .hero-tag span { width: 6px; height: 6px; background: var(--green); border-radius: 50%;
+    box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 900; line-height: 1.05;
+    color: #1a2e1a;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero-sub {
+    margin-top: 1.5rem; font-size: 1.15rem; color: #4a6e4a; max-width: 600px;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-badges {
+    display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .badge {
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: .4rem .9rem; border-radius: 6px; font-size: .82rem; font-weight: 600;
+    color: var(--muted); letter-spacing: .05em;
+  }
+  .badge.hi { color: var(--green); border-color: rgba(74,222,128,0.25); background: var(--green-glow); }
+
+  /* === NAV DOTS === */
+  .nav-dots {
+    position: fixed; right: 2rem; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: .75rem; z-index: 100;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border); border: 1px solid var(--muted);
+    cursor: pointer; transition: all .3s; text-decoration: none;
+    display: block;
+  }
+  .nav-dot:hover, .nav-dot.active {
+    background: var(--green); border-color: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  /* === SECTIONS === */
+  section {
+    padding: 6rem 4rem;
+    position: relative;
+    border-top: 1px solid #d4e8d4;
+  }
+  .section-label {
+    font-size: .72rem; font-weight: 700; letter-spacing: .2em;
+    color: var(--green); text-transform: uppercase; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--green); opacity: .4;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700; color: #1a2e1a; line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+  .section-desc {
+    font-size: 1.05rem; color: #4a6e4a; max-width: 680px; margin-bottom: 3rem;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === WHY CARDS === */
+  .why-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;
+  }
+  .why-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.75rem;
+    position: relative; overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+  .why-card:hover { border-color: rgba(74,222,128,0.3); transform: translateY(-3px); }
+  .why-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: linear-gradient(90deg, transparent, var(--green), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .why-card:hover::before { opacity: 1; }
+  .why-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--green-glow); border: 1px solid rgba(74,222,128,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.2rem;
+  }
+  .why-card h3 { font-size: 1rem; font-weight: 700; color: #1a2e1a; margin-bottom: .5rem; }
+  .why-card p { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+  .why-card .stat { font-size: 1.6rem; font-weight: 700; color: var(--green); margin-top: .75rem; }
+  .why-card .stat-label { font-size: .78rem; color: var(--muted); }
+
+  /* === PROGRAMS === */
+  .program-tabs { display: flex; gap: 1rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+  .prog-tab {
+    padding: .6rem 1.4rem; border-radius: 100px; font-size: .88rem; font-weight: 600;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; transition: all .2s; font-family: 'Sarabun', sans-serif;
+  }
+  .prog-tab.active { background: var(--green-glow); border-color: rgba(74,222,128,0.4); color: var(--green); }
+  .prog-panel { display: none; }
+  .prog-panel.active { display: block; }
+
+  .prog-header {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; margin-bottom: 2rem;
+  }
+  .prog-header h3 { font-size: 1.3rem; font-weight: 700; color: #1a2e1a; margin-bottom: .5rem; }
+  .prog-header p { font-size: .93rem; color: #8faa8f; }
+  .prog-meta { display: flex; flex-direction: column; gap: .75rem; }
+  .prog-meta-item { display: flex; align-items: flex-start; gap: .75rem; }
+  .prog-meta-label { font-size: .75rem; font-weight: 700; color: var(--green); letter-spacing: .1em; min-width: 80px; padding-top: 2px; }
+  .prog-meta-val { font-size: .9rem; color: #1a2e1a; }
+
+  /* === REQUIREMENTS === */
+  .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+  .req-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem;
+  }
+  .req-card h4 {
+    font-size: .85rem; font-weight: 700; color: var(--amber); letter-spacing: .1em;
+    text-transform: uppercase; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .req-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+  .req-list li {
+    font-size: .9rem; color: #c5d8c5; padding-left: 1.5rem; position: relative; line-height: 1.5;
+  }
+  .req-list li::before {
+    content: '›'; position: absolute; left: 0; color: var(--green); font-weight: 700; font-size: 1.1rem;
+  }
+
+  /* === PROCESS STEPS === */
+  .steps { display: flex; flex-direction: column; gap: 0; position: relative; }
+  .steps::before {
+    content: ''; position: absolute; left: 28px; top: 40px; bottom: 40px;
+    width: 1px; background: linear-gradient(to bottom, var(--green), rgba(74,222,128,0.1));
+  }
+  .step {
+    display: grid; grid-template-columns: 56px 1fr; gap: 1.5rem; padding: 1.5rem 0;
+    position: relative;
+  }
+  .step-num {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--surface2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+    color: var(--green); position: relative; z-index: 1; flex-shrink: 0;
+    transition: all .3s;
+  }
+  .step:hover .step-num {
+    background: var(--green-glow); border-color: rgba(74,222,128,0.5);
+    box-shadow: 0 0 20px rgba(74,222,128,0.2);
+  }
+  .step-body {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.5rem; transition: border-color .3s;
+  }
+  .step:hover .step-body { border-color: rgba(74,222,128,0.25); }
+  .step-body h4 { font-size: 1rem; font-weight: 700; color: #1a2e1a; margin-bottom: .4rem; }
+  .step-body p { font-size: .88rem; color: #4a6e4a; line-height: 1.6; }
+  .step-time {
+    display: inline-flex; align-items: center; gap: .4rem; margin-top: .75rem;
+    background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.25);
+    padding: .25rem .75rem; border-radius: 100px;
+    font-size: .76rem; font-weight: 600; color: var(--amber);
+  }
+
+  /* === DOCUMENTS === */
+  .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .doc-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem;
+    transition: border-color .3s, transform .2s;
+  }
+  .doc-item:hover { border-color: rgba(74,222,128,0.3); transform: translateY(-2px); }
+  .doc-num {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--green-glow); border: 1px solid rgba(74,222,128,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700; color: var(--green); flex-shrink: 0;
+  }
+  .doc-text strong { display: block; font-size: .9rem; color: #1a2e1a; margin-bottom: .2rem; }
+  .doc-text span { font-size: .8rem; color: var(--muted); }
+  .doc-links { display: flex; flex-direction: column; gap: .35rem; margin-top: .6rem; }
+  .doc-links a {
+    font-size: .78rem; color: var(--green); text-decoration: none;
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: .25rem .6rem; border-radius: 6px;
+    background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.15);
+    transition: background .2s, border-color .2s; width: fit-content;
+  }
+  .doc-links a:hover { background: rgba(74,222,128,0.15); border-color: rgba(74,222,128,0.4); }
+
+  /* === BENEFITS === */
+  .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+  .benefit {
+    background: linear-gradient(135deg, var(--surface2) 0%, rgba(74,222,128,0.04) 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 2rem;
+    text-align: center; transition: all .3s;
+  }
+  .benefit:hover { border-color: rgba(74,222,128,0.3); box-shadow: 0 0 30px rgba(74,222,128,0.06); }
+  .benefit-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .benefit h4 { font-size: .95rem; font-weight: 700; color: #1a2e1a; margin-bottom: .5rem; }
+  .benefit p { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+
+  /* === TIMELINE SUMMARY === */
+  .timeline-bar {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 2rem;
+    margin-top: 1rem;
+  }
+  .timeline-row { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+  .tl-item { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 120px; }
+  .tl-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 10px var(--green); margin-bottom: .5rem;
+  }
+  .tl-line { flex: 1; height: 2px; background: linear-gradient(90deg, var(--green), rgba(74,222,128,0.3)); margin-bottom: 7px; }
+  .tl-label { font-size: .78rem; font-weight: 700; color: var(--green); text-align: center; }
+  .tl-desc { font-size: .75rem; color: var(--muted); text-align: center; margin-top: .25rem; }
+
+  /* === FOOTER === */
+  footer {
+    padding: 3rem 4rem; border-top: 1px solid var(--border); text-align: center;
+    font-size: .82rem; color: var(--muted);
+  }
+  footer a { color: var(--green); text-decoration: none; }
+
+  /* === SCROLL ANIMATION === */
+  .reveal {
+    opacity: 1; transform: none;
+    transition: opacity .7s ease, transform .7s ease;
+  }
+
+  @media(max-width: 768px) {
+    section, .hero { padding: 4rem 1.5rem; }
+    .prog-header { grid-template-columns: 1fr; }
+    .nav-dots { display: none; }
+    .steps::before { left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav dots -->
+<nav class="nav-dots">
+  <a href="#hero" class="nav-dot active" title="หน้าแรก"></a>
+  <a href="#why" class="nav-dot" title="ที่มาและเหตุผล"></a>
+  <a href="#programs" class="nav-dot" title="ประเภทงาน"></a>
+  <a href="#requirements" class="nav-dot" title="คุณสมบัติ"></a>
+  <a href="#documents" class="nav-dot" title="เอกสาร"></a>
+  <a href="#process" class="nav-dot" title="ขั้นตอน"></a>
+  <a href="#timeline" class="nav-dot" title="ระยะเวลา"></a>
+  <a href="#benefits" class="nav-dot" title="สิ่งที่ได้รับ"></a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><span></span> ขยายธุรกิจ CB · 2025–2026</div>
+    <h1>CB รับงานตรวจ<br>จาก <em>TGO</em></h1>
+    <p class="hero-sub">กระบวนการขึ้นทะเบียนเป็น ผู้ประเมินภายนอก (VVB) กับองค์การบริหารจัดการก๊าซเรือนกระจก (อบก.) เพื่อรับงาน Validation & Verification โครงการลดก๊าซเรือนกระจกของไทย</p>
+    <div class="hero-badges">
+      <span class="badge hi">T-VER</span>
+      <span class="badge hi">Premium T-VER</span>
+      <span class="badge">CFO</span>
+      <span class="badge">ISO 14064</span>
+      <span class="badge">Carbon Credit</span>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="container">
+    <div class="section-label reveal">01 — ที่มาและเหตุผล</div>
+    <h2 class="reveal">ทำไม CB ต้องสนใจ TGO?</h2>
+    <p class="section-desc reveal">ตลาดคาร์บอนของไทยกำลังเติบโตอย่างรวดเร็ว และ TGO คือหัวใจของระบบนั้น</p>
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <div class="why-icon">🌱</div>
+        <h3>ตลาดคาร์บอนไทยเติบโตต่อเนื่อง</h3>
+        <p>ไทยตั้งเป้า Carbon Neutrality ปี 2050 และ Net Zero ปี 2065 ดึงดูดการลงทุนในโครงการลดก๊าซเรือนกระจกจำนวนมาก</p>
+        <div class="stat">700+</div>
+        <div class="stat-label">โครงการที่ขึ้นทะเบียน T-VER แล้ว</div>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">⚖️</div>
+        <h3>VVB คือ "ผู้รักษาประตู" ที่ขาดไม่ได้</h3>
+        <p>ทุกโครงการและกิจกรรมที่ยื่นกับ TGO ไม่ว่าจะเป็น <strong style="color:var(--green)">T-VER, Premium T-VER, CFO, CFP</strong> หรือโปรแกรมอื่น ล้วนต้องผ่านการตรวจสอบจาก VVB ที่ขึ้นทะเบียนกับ อบก. เท่านั้น — ไม่มีทางเลี่ยง</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">💰</div>
+        <h3>รายได้จากค่าบริการตรวจ</h3>
+        <p>CB สามารถคิดค่าบริการ Validation/Verification จากผู้พัฒนาโครงการโดยตรง เป็นแหล่งรายได้ใหม่นอกเหนือจากงาน ISO ทั่วไป</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">🔗</div>
+        <h3>ต่อยอด Accreditation ที่มีอยู่</h3>
+        <p>หาก CB มี Accreditation ISO 14065 (GHG Validation/Verification) อยู่แล้ว การขึ้นทะเบียนกับ TGO เป็นการต่อยอดโดยตรง</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">📈</div>
+        <h3>ภาพลักษณ์ด้าน ESG & Climate</h3>
+        <p>การเป็น VVB ที่ได้รับการรับรองจาก TGO ช่วยเสริมความน่าเชื่อถือของ CB ในตลาด ESG และบริการด้านความยั่งยืน</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">🇹🇭</div>
+        <h3>สอดรับนโยบายภาครัฐ</h3>
+        <p>รัฐบาลไทยมีนโยบายสนับสนุนตลาดคาร์บอนภาคสมัครใจอย่างต่อเนื่อง คาดการณ์ว่าปริมาณโครงการจะเพิ่มขึ้นหลายเท่าในอีก 5 ปี</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="container">
+    <div class="section-label reveal">02 — ประเภทงานที่รับได้</div>
+    <h2 class="reveal">โปรแกรมที่ CB สามารถให้บริการ</h2>
+    <p class="section-desc reveal">TGO มีหลายโปรแกรมที่ CB สามารถขึ้นทะเบียนเพื่อรับงานได้</p>
+
+    <div class="program-tabs reveal">
+      <button class="prog-tab active" onclick="showTab('tver')">T-VER / Premium T-VER</button>
+      <button class="prog-tab" onclick="showTab('cfo')">CFO (คาร์บอนองค์กร)</button>
+      <button class="prog-tab" onclick="showTab('cfp')">CFP (ฉลากคาร์บอน)</button>
+    </div>
+
+    <div id="tver" class="prog-panel active reveal">
+      <div class="prog-header">
+        <div>
+          <h3>T-VER — Thailand Voluntary Emission Reduction</h3>
+          <p>โครงการลดก๊าซเรือนกระจกภาคสมัครใจตามมาตรฐานไทย CB ทำหน้าที่เป็น VVB (Validation and Verification Body) ตรวจสอบความใช้ได้ (Validation) และทวนสอบ (Verification) ปริมาณก๊าซเรือนกระจกของโครงการ</p>
+          <br>
+          <p style="color:#4ade80;font-size:.85rem;font-weight:600;">📌 Premium T-VER — มาตรฐานขั้นสูงสำหรับโครงการที่ต้องการ Carbon Credit คุณภาพสูงเพื่อตลาดสากล</p>
+        </div>
+        <div class="prog-meta">
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">ลักษณะงาน</span>
+            <span class="prog-meta-val">Validation & Verification โครงการ 14 ประเภท (พลังงาน, ขยะ, ป่าไม้, เกษตร ฯลฯ)</span>
+          </div>
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">มาตรฐาน</span>
+            <span class="prog-meta-val">ISO 14064-2, T-VER Methodology</span>
+          </div>
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">ผู้ว่าจ้าง</span>
+            <span class="prog-meta-val">ผู้พัฒนาโครงการ (Project Developer)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cfo" class="prog-panel reveal">
+      <div class="prog-header">
+        <div>
+          <h3>CFO — Carbon Footprint for Organization</h3>
+          <p>การทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กรตามแนวทาง TGO (ISO 14064-1) CB ทำหน้าที่ผู้ทวนสอบ (Verifier) รายงานการปล่อยก๊าซเรือนกระจกขององค์กรที่ต้องการรายงานต่อ อบก.</p>
+        </div>
+        <div class="prog-meta">
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">ลักษณะงาน</span>
+            <span class="prog-meta-val">ทวนสอบรายงาน GHG ระดับองค์กร (Scope 1, 2, 3)</span>
+          </div>
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">มาตรฐาน</span>
+            <span class="prog-meta-val">ISO 14064-1, TGO CFO Guideline</span>
+          </div>
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">ผู้ว่าจ้าง</span>
+            <span class="prog-meta-val">บริษัท/องค์กรที่ต้องการรายงาน GHG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cfp" class="prog-panel reveal">
+      <div class="prog-header">
+        <div>
+          <h3>CFP — Carbon Footprint of Product (ฉลากคาร์บอน)</h3>
+          <p>การประเมินและรับรองคาร์บอนฟุตพริ้นท์ของผลิตภัณฑ์ CB ทำหน้าที่ผู้ประเมินภายนอก (Third-party Verifier) ตรวจสอบผลการคำนวณ CFP ของบริษัทก่อนยื่นขอใช้ฉลากคาร์บอน</p>
+        </div>
+        <div class="prog-meta">
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">ลักษณะงาน</span>
+            <span class="prog-meta-val">ตรวจสอบและรับรองคาร์บอนฟุตพริ้นท์ผลิตภัณฑ์</span>
+          </div>
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">มาตรฐาน</span>
+            <span class="prog-meta-val">ISO 14067, TGO CFP Guideline</span>
+          </div>
+          <div class="prog-meta-item">
+            <span class="prog-meta-label">ผู้ว่าจ้าง</span>
+            <span class="prog-meta-val">ผู้ผลิตสินค้าที่ต้องการฉลากคาร์บอน</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUIREMENTS -->
+<section id="requirements">
+  <div class="container">
+    <div class="section-label reveal">03 — คุณสมบัติและเงื่อนไข</div>
+    <h2 class="reveal">ข้อกำหนดที่ CB ต้องมี</h2>
+    <p class="section-desc reveal">เงื่อนไขตามระเบียบคณะกรรมการ อบก. ว่าด้วยการพิจารณาขึ้นทะเบียนผู้ประเมินภายนอกสำหรับโครงการภาคสมัครใจ พ.ศ. 2568</p>
+    <div class="req-grid">
+      <div class="req-card reveal">
+        <h4>🏢 สถานะนิติบุคคล</h4>
+        <ul class="req-list">
+          <li>ต้องเป็นนิติบุคคล (บริษัทจำกัด, มหาชน, หรือองค์กรเทียบเท่า)</li>
+          <li>กรณีต่างชาติต้องมีใบอนุญาตประกอบธุรกิจของคนต่างด้าว (Foreign Business License)</li>
+          <li>ไม่อยู่ระหว่างการถูกพักหรือเพิกถอนหนังสือรับรองการขึ้นทะเบียน</li>
+        </ul>
+      </div>
+      <div class="req-card reveal">
+        <h4>🏅 การรับรองระบบงาน (Accreditation)</h4>
+        <ul class="req-list">
+          <li>ต้องได้รับการรับรองระบบงาน ISO 14065 (หน่วยตรวจสอบ GHG) จากคณะกรรมการการมาตรฐานแห่งชาติ (NAC) หรือหน่วยงาน Accreditation ที่ อบก. ยอมรับ</li>
+          <li>ใบรับรองต้องไม่ถูกพักหรือเพิกถอน</li>
+        </ul>
+      </div>
+      <div class="req-card reveal">
+        <h4>👩‍🔬 บุคลากร</h4>
+        <ul class="req-list">
+          <li>มีเจ้าหน้าที่ที่มีความสามารถเป็นผู้ตรวจสอบความใช้ได้และทวนสอบ GHG</li>
+          <li>ผ่านการฝึกอบรมหลักสูตรที่ อบก. ยอมรับ <strong>อย่างน้อย 30 ชั่วโมง</strong></li>
+          <li>หรือผ่านเกณฑ์อื่นตามที่ อบก. กำหนด</li>
+        </ul>
+      </div>
+      <div class="req-card reveal">
+        <h4>🚫 ลักษณะต้องห้าม</h4>
+        <ul class="req-list">
+          <li>ไม่มีผลประโยชน์ทับซ้อนกับโครงการที่ตรวจสอบ (Conflict of Interest)</li>
+          <li>ไม่เป็นที่ปรึกษาหรือผู้พัฒนาโครงการเดียวกันที่ขอรับการตรวจ</li>
+          <li>ปฏิบัติตามหลักความเป็นอิสระ (Independence) ตาม ISO 14065</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCUMENTS -->
+<section id="documents">
+  <div class="container">
+    <div class="section-label reveal">04 — เอกสารประกอบการยื่น</div>
+    <h2 class="reveal">เอกสารที่ต้องเตรียม</h2>
+    <p class="section-desc reveal">ยื่นผ่านช่องทางอิเล็กทรอนิกส์ที่ อบก. จัดไว้ หรือทาง Email: <span style="color:var(--green)">ghg@tgo.or.th</span></p>
+    <div class="doc-grid">
+      <div class="doc-item reveal">
+        <div class="doc-num">1</div>
+        <div class="doc-text">
+          <strong>คำขอขึ้นทะเบียนผู้ประเมินภายนอก</strong>
+          <span>แบบฟอร์มที่ อบก. กำหนด — ดาวน์โหลดได้ที่หน้า Rules for VVB</span>
+          <div class="doc-links">
+            <a href="https://ghgreduction.tgo.or.th/en/other-rule/rules-for-vvb-registration.html" target="_blank">📄 Rules for VVB Registration (TGO)</a>
+            <a href="https://ghgreduction.tgo.or.th/en/download/65-rules-and-regulations/323-external-evaluator.html" target="_blank">📥 หน้าดาวน์โหลดเอกสาร VVB</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">2</div>
+        <div class="doc-text">
+          <strong>หนังสือบริคณห์สนธิ / หนังสือรับรองนิติบุคคล</strong>
+          <span>ขอสำเนาหนังสือรับรองบริษัทจาก DBD ที่เป็นปัจจุบัน (ไม่เกิน 6 เดือน)</span>
+          <div class="doc-links">
+            <a href="https://www.dbd.go.th/main.php?filename=index" target="_blank">🏢 กรมพัฒนาธุรกิจการค้า (DBD)</a>
+            <a href="https://efiling.dbd.go.th" target="_blank">💻 ระบบ e-Filing DBD</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">3</div>
+        <div class="doc-text">
+          <strong>ใบรับรอง Accreditation (ISO 14065)</strong>
+          <span>ใบรับรองระบบงานที่ยังไม่หมดอายุ จากหน่วยงาน Accreditation ที่ อบก. ยอมรับ</span>
+          <div class="doc-links">
+            <a href="https://www.tisi.go.th/nac/" target="_blank">🏅 คณะกรรมการการมาตรฐานแห่งชาติ (NAC)</a>
+            <a href="https://ghgreduction.tgo.or.th/en/external-validation-verification-body/what-is-vvb.html" target="_blank">ℹ️ ข้อมูล Accreditation ที่ อบก. ยอมรับ</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">4</div>
+        <div class="doc-text">
+          <strong>รายชื่อและประวัติผู้ตรวจสอบ (CV)</strong>
+          <span>แสดงคุณสมบัติ ประสบการณ์ และขอบข่ายที่ตรวจสอบได้ของแต่ละบุคคล — ตามรูปแบบที่ อบก. กำหนด</span>
+          <div class="doc-links">
+            <a href="https://ghgreduction.tgo.or.th/en/other-rule/rules-for-vvb-registration.html" target="_blank">📋 ดูรูปแบบ CV ที่กำหนด</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">5</div>
+        <div class="doc-text">
+          <strong>หลักฐานการอบรมของผู้ตรวจสอบ</strong>
+          <span>ประกาศนียบัตรผ่านหลักสูตรที่ อบก. ยอมรับ ≥ 30 ชั่วโมง — ดูรายการหลักสูตรที่ผ่านการยอมรับ</span>
+          <div class="doc-links">
+            <a href="https://ghgreduction.tgo.or.th/en/download/65-rules-and-regulations/323-external-evaluator.html" target="_blank">🎓 รายการหลักสูตรที่ อบก. ยอมรับ</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">6</div>
+        <div class="doc-text">
+          <strong>ขอบข่ายการตรวจสอบ (Scope of Accreditation)</strong>
+          <span>ระบุ Sectoral Scope ที่ CB ต้องการขึ้นทะเบียน — ดูตาราง Sectoral Scope ทั้งหมดของ TGO</span>
+          <div class="doc-links">
+            <a href="https://ghgreduction.tgo.or.th/en/external-validation-verification-body/what-is-vvb.html" target="_blank">🗂️ ตาราง Sectoral Scope</a>
+            <a href="https://ghgreduction.tgo.or.th/en/methodology/tver-methodology.html" target="_blank">📌 Methodology ตามประเภทโครงการ</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">7</div>
+        <div class="doc-text">
+          <strong>นโยบายและขั้นตอนการ Validation/Verification</strong>
+          <span>เอกสาร Internal Procedure ที่สอดคล้องกับ ISO 14065 — ดูคู่มือ TGO เพื่อใช้อ้างอิง</span>
+          <div class="doc-links">
+            <a href="https://ghgreduction.tgo.or.th/en/external-validation-verification-body/guideline-for-validation-and-verification-procedure.html" target="_blank">📖 คู่มือ V&amp;V Procedure (TGO)</a>
+          </div>
+        </div>
+      </div>
+      <div class="doc-item reveal">
+        <div class="doc-num">8</div>
+        <div class="doc-text">
+          <strong>เอกสารอื่นๆ ตามประกาศ อบก.</strong>
+          <span>เอกสารเพิ่มเติมที่ อบก. อาจร้องขอ — ติดตามประกาศล่าสุดที่หน้า Download</span>
+          <div class="doc-links">
+            <a href="https://ghgreduction.tgo.or.th/en/external-validation-verification-body/tver-external-appraisal-voluntary-projects.html" target="_blank">🔗 ขั้นตอน VVB Registration (ทางการ)</a>
+            <a href="https://ghgreduction.tgo.or.th/en/download.html" target="_blank">📥 หน้า Download ทั้งหมด</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="container">
+    <div class="section-label reveal">05 — ขั้นตอนกระบวนการ</div>
+    <h2 class="reveal">ขั้นตอนการขึ้นทะเบียนเป็น VVB</h2>
+    <p class="section-desc reveal">กระบวนการแบ่งออกเป็น 5 ขั้นตอนหลัก ตั้งแต่ยื่นใบสมัครถึงออกหนังสือรับรอง</p>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>เตรียมเอกสารและยื่นใบสมัคร</h4>
+          <p>CB จัดเตรียมเอกสารครบถ้วนและยื่นแบบคำขอขึ้นทะเบียนพร้อมเอกสารประกอบทั้งหมดต่อ อบก. ผ่านระบบอิเล็กทรอนิกส์หรือ Email ที่กำหนด อบก. ดำเนินการตรวจสอบความครบถ้วนของเอกสารเบื้องต้น หากไม่ครบจะแจ้งให้ส่งเพิ่ม</p>
+          <div class="step-time">⏱ 7–15 วันทำการ (ระยะเตรียมการ)</div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>อบก. ตรวจสอบความถูกต้องของเอกสาร</h4>
+          <p>เจ้าหน้าที่ อบก. ตรวจสอบว่าเอกสารและคุณสมบัติเป็นไปตามหลักเกณฑ์การขึ้นทะเบียนผู้ประเมินภายนอกหรือไม่ หากขาดข้อมูลสำคัญจะแจ้งให้ CB จัดส่งเพิ่มเติม</p>
+          <div class="step-time">⏱ ~15 วันทำการ</div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>เสนอคณะอนุกรรมการพิจารณา</h4>
+          <p>อบก. นำเสนอรายละเอียดการสมัครต่อ คณะอนุกรรมการพิจารณาโครงการและกิจกรรมลดก๊าซเรือนกระจก เพื่อกลั่นกรองและพิจารณาการขอขึ้นทะเบียน</p>
+          <div class="step-time">⏱ ~15 วันทำการ</div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>เสนอคณะกรรมการ อบก. เห็นชอบ</h4>
+          <p>อบก. นำเสนอต่อคณะกรรมการองค์การบริหารจัดการก๊าซเรือนกระจกเพื่อพิจารณาให้ความเห็นชอบในการขึ้นทะเบียน (Board Meeting)</p>
+          <div class="step-time">⏱ ~30 วันทำการ (รอรอบประชุม)</div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>ออกหนังสือรับรองการขึ้นทะเบียน</h4>
+          <p>เมื่อได้รับความเห็นชอบ อบก. ออกหนังสือรับรองการขึ้นทะเบียนเป็น VVB พร้อมระบุขอบข่าย (Sectoral Scope) ที่ได้รับอนุญาต CB จะปรากฏในรายชื่อ VVB ที่ขึ้นทะเบียนบนเว็บไซต์ TGO</p>
+          <div class="step-time">⏱ 7–15 วันทำการ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="container">
+    <div class="section-label reveal">06 — ระยะเวลา</div>
+    <h2 class="reveal">ระยะเวลาโดยประมาณ</h2>
+    <p class="section-desc reveal">ตั้งแต่เตรียมเอกสารจนถึงได้รับหนังสือรับรอง รวมประมาณ <span style="color:var(--green);font-weight:700;">2–4 เดือน</span></p>
+    <div class="timeline-bar reveal">
+      <div style="display:flex;align-items:center;gap:0;">
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);margin-bottom:.5rem;"></div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--green);text-align:center;">เตรียมการ</div>
+          <div style="font-size:.72rem;color:var(--muted);text-align:center;">2–4 สัปดาห์</div>
+        </div>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--green),rgba(74,222,128,0.3));margin-bottom:1.2rem;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);margin-bottom:.5rem;"></div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--green);text-align:center;">ยื่นเอกสาร</div>
+          <div style="font-size:.72rem;color:var(--muted);text-align:center;">วัน D</div>
+        </div>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,rgba(74,222,128,0.6),rgba(74,222,128,0.3));margin-bottom:1.2rem;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:rgba(74,222,128,0.6);margin-bottom:.5rem;"></div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--green);text-align:center;">ตรวจสอบ</div>
+          <div style="font-size:.72rem;color:var(--muted);text-align:center;">15–30 วันทำการ</div>
+        </div>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,rgba(74,222,128,0.4),rgba(74,222,128,0.2));margin-bottom:1.2rem;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:rgba(74,222,128,0.4);margin-bottom:.5rem;"></div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--green);text-align:center;">คณะกรรมการ</div>
+          <div style="font-size:.72rem;color:var(--muted);text-align:center;">~30 วันทำการ</div>
+        </div>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,rgba(74,222,128,0.2),rgba(74,222,128,0.5));margin-bottom:1.2rem;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 15px var(--green);margin-bottom:.5rem;"></div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--green);text-align:center;">✓ ได้รับรอง</div>
+          <div style="font-size:.72rem;color:var(--muted);text-align:center;">~D+60–90 วัน</div>
+        </div>
+      </div>
+      <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+        <p style="font-size:.85rem;color:#8faa8f;">
+          <span style="color:var(--amber);font-weight:600;">⚠ หมายเหตุ:</span> ระยะเวลาขึ้นอยู่กับความสมบูรณ์ของเอกสาร และรอบการประชุมคณะกรรมการ อบก. ระยะเวลาจริงอาจนานกว่านี้หากเอกสารไม่ครบหรือต้องส่งเพิ่มเติม หลักสูตรอบรมบุคลากรควรเตรียมล่วงหน้าก่อนยื่น
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="container">
+    <div class="section-label reveal">07 — สิ่งที่ได้รับ</div>
+    <h2 class="reveal">ผลที่จะได้รับเมื่อขึ้นทะเบียนสำเร็จ</h2>
+    <p class="section-desc reveal">CB ที่ขึ้นทะเบียนเป็น VVB กับ TGO จะได้รับประโยชน์ทั้งในเชิงธุรกิจและเชิงสถานะทางวิชาชีพ</p>
+    <div class="benefits-grid">
+      <div class="benefit reveal">
+        <div class="benefit-icon">📜</div>
+        <h4>หนังสือรับรองอย่างเป็นทางการ</h4>
+        <p>หนังสือรับรองการขึ้นทะเบียนเป็น VVB จาก อบก. ระบุขอบข่าย Sectoral Scope ที่ได้รับอนุญาต</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="benefit-icon">🌐</div>
+        <h4>ปรากฏในรายชื่อ VVB บนเว็บ TGO</h4>
+        <p>ชื่อ CB จะแสดงในรายชื่อผู้ประเมินภายนอกที่ขึ้นทะเบียนอย่างเป็นทางการ ทำให้ลูกค้าค้นหาได้</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="benefit-icon">💼</div>
+        <h4>สิทธิ์รับงาน Validation & Verification</h4>
+        <p>สามารถรับงานตรวจสอบโครงการ T-VER ทั้ง Standard และ Premium จากผู้พัฒนาโครงการทั่วประเทศ</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="benefit-icon">💰</div>
+        <h4>รายได้จากค่าบริการตรวจ</h4>
+        <p>CB คิดค่าบริการจากผู้พัฒนาโครงการโดยตรง เป็นแหล่งรายได้ใหม่ที่มีศักยภาพสูง</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="benefit-icon">🏆</div>
+        <h4>ความน่าเชื่อถือด้าน ESG</h4>
+        <p>เสริมสถานะ CB ในฐานะผู้เชี่ยวชาญด้านก๊าซเรือนกระจกและ Climate Action ที่ได้รับการรับรองระดับชาติ</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="benefit-icon">🤝</div>
+        <h4>เครือข่ายกับภาคส่วน GHG</h4>
+        <p>สร้างความสัมพันธ์กับผู้พัฒนาโครงการ ที่ปรึกษา และหน่วยงานรัฐในระบบนิเวศตลาดคาร์บอนไทย</p>
+      </div>
+    </div>
+
+    <!-- Key takeaway box -->
+    <div style="margin-top:3rem;background:linear-gradient(135deg,rgba(22,163,74,0.06) 0%,rgba(34,197,94,0.03) 100%);border:1px solid rgba(22,163,74,0.2);border-radius:20px;padding:2.5rem;" class="reveal">
+      <div style="font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--green);text-transform:uppercase;margin-bottom:1rem;">สรุปสำหรับผู้บริหาร</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;">
+        <div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.3rem;">ระยะเวลารวม</div>
+          <div style="font-size:1.5rem;font-weight:700;color:#1a2e1a;">2–4 เดือน</div>
+        </div>
+        <div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.3rem;">เอกสารหลัก</div>
+          <div style="font-size:1.5rem;font-weight:700;color:#1a2e1a;">8 รายการ</div>
+        </div>
+        <div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.3rem;">ข้อกำหนดหลัก</div>
+          <div style="font-size:1rem;font-weight:600;color:var(--green);">ISO 14065 Accreditation + บุคลากรผ่านอบรม ≥30 ชม.</div>
+        </div>
+        <div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.3rem;">ช่องทางยื่น</div>
+          <div style="font-size:1rem;font-weight:600;color:#1a2e1a;">ออนไลน์ / ghg@tgo.or.th</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>ข้อมูลอ้างอิงจาก <a href="https://ghgreduction.tgo.or.th" target="_blank">ghgreduction.tgo.or.th</a> · <a href="https://www.tgo.or.th" target="_blank">tgo.or.th</a> · ระเบียบ อบก. พ.ศ. 2568</p>
+  <p style="margin-top:.5rem;color:#3a5a3a">CB × TGO — เตรียมพร้อมรับงานตลาดคาร์บอนไทย</p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Tab switching
+function showTab(id) {
+  document.querySelectorAll('.prog-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.prog-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Nav dot active
+const sections = document.querySelectorAll
